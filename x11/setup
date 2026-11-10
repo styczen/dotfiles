@@ -2,3 +2,4 @@
 
 sudo mkdir -p /etc/X11/xorg.conf.d
 sudo ln -sf $PWD/30-touchpad.conf /etc/X11/xorg.conf.d/30-touchpad.conf
+sudo ln -sf $PWD/30-keyboard.conf /etc/X11/xorg.conf.d/30-keyboard.conf
