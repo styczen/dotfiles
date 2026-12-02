@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 
 rm -rf $HOME/.local/share/fonts/nerd_fonts_dejavu
+rm -f $HOME/.config/fontconfig/fonts.conf
 fc-cache -f

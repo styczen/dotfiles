@@ -2,6 +2,11 @@
 
 set -e
 
+ALACRITTY_VERSION=v0.17.0
+# freetype-sys links system FreeType only if >= this version, otherwise bundles one without
+# PNG support (no color emoji). Ubuntu 22.04 ships 24.1.18, so the version is faked there.
+FREETYPE_MIN_VERSION=24.3.18
+
 sudo apt-get install -y \
     cmake \
     g++ \
@@ -12,10 +17,17 @@ sudo apt-get install -y \
     python3
 
 rm -rf alacritty
-git clone https://github.com/alacritty/alacritty.git -b v0.15.1
+git clone https://github.com/alacritty/alacritty.git -b $ALACRITTY_VERSION
 pushd alacritty
-cargo build --release
-cp target/release/alacritty $HOME/.local/bin
+FT_PC_DIR=$(mktemp -d)
+if ! pkg-config --atleast-version=$FREETYPE_MIN_VERSION freetype2; then
+    sed "s/^Version:.*/Version: $FREETYPE_MIN_VERSION/" "$(pkg-config --variable=pcfiledir freetype2)/freetype2.pc" > $FT_PC_DIR/freetype2.pc
+fi
+PKG_CONFIG_PATH=$FT_PC_DIR cargo build --release
+rm -rf $FT_PC_DIR
+# Copy then rename, so the binary can be replaced while Alacritty is running
+cp target/release/alacritty $HOME/.local/bin/alacritty.new
+mv -f $HOME/.local/bin/alacritty.new $HOME/.local/bin/alacritty
 popd
 rm -rf alacritty
 
