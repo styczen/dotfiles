@@ -32,8 +32,12 @@ popd
 rm -rf alacritty
 
 # Alacritty themes
-mkdir -p $HOME/.config/alacritty/themes
-git clone https://github.com/alacritty/alacritty-theme $HOME/.config/alacritty/themes
+THEMES_DIR=$HOME/.config/alacritty/themes
+if [ -d $THEMES_DIR/.git ]; then
+    git -C $THEMES_DIR pull --ff-only
+else
+    git clone https://github.com/alacritty/alacritty-theme $THEMES_DIR
+fi
 
 ln -sf $PWD/alacritty-auto-font $HOME/.local/bin/alacritty-auto-font
 
